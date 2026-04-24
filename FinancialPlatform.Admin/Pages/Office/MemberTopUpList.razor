@@ -1,0 +1,58 @@
+﻿@page "/MemberTopUpList"
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager _navManager
+
+<MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-4">Member Top Up List</MudText>
+<MudGrid>
+
+    <MudItem xs="12">
+        <FinancialPlatform.Admin.Components.TopUpList UserId="@UserId" />
+    </MudItem>
+
+</MudGrid>
+
+
+@code {
+    bool loaded;
+
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationStateTask { set; get; }
+
+    public DateTime drawDt { get; set; }
+    private string username { set; get; }
+    public string UserId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authStat = await AuthenticationStateTask;
+        var user = authStat.User;
+
+        if (!user.Identity.IsAuthenticated)
+        {
+            _navManager.NavigateTo("./Identity/Account/login", true);
+            //_navManager.NavigateTo("./dashboard");
+        }
+        else
+        {
+
+            var currentUser = await UserManager.GetUserAsync(user);
+            username = currentUser.UserName;
+            UserId = currentUser.Id;
+        }
+
+        drawDt = DateTime.Now.Date;
+
+        loaded = true;
+    }
+
+
+    async void OnDateChanged(DateTime? dt)
+    {
+
+        DateTime selectedDate = dt.HasValue ? dt.Value : default(DateTime);
+
+        drawDt = selectedDate;
+
+        StateHasChanged();
+    }
+}

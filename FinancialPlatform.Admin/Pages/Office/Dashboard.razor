@@ -1,0 +1,194 @@
+﻿@page "/dashboard"
+@inject IAdmTopUpService _admTopUpService
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager _navManager
+
+<MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-4">Dashboard</MudText>
+<MudGrid>
+    <MudItem xs="12" sm="6" md="3">
+        <a href="/MemberTopUpList">
+            <MudPaper Class="d-flex flex-row pt-6 pb-4" Style="height:120px;">
+                <MudIcon Icon="@Icons.Material.Filled.Euro" Color="Color.Primary" Class="mx-4" Style="width:54px; height:54px;"></MudIcon>
+                <div>
+                    <MudText Typo="Typo.subtitle1" Class="mud-text-secondary mb-n1">Completed Top Up</MudText>
+                    @if (topUpInfo != null)
+                    {
+                        <MudText Typo="Typo.body1">Count: @topUpInfo.CompletedCnt.ToString("N0")</MudText>
+                        <MudText Typo="Typo.body1">Amount: @topUpInfo.CompletedAmt.ToString("N0")</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body1">0</MudText>
+                    }
+                </div>
+            </MudPaper>
+        </a>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <a href="/MemberTopUpList">
+            <MudPaper Class="d-flex flex-row pt-6 pb-4" Style="height:120px;">
+                <MudIcon Icon="@Icons.Material.Filled.Layers" Color="Color.Secondary" Class="mx-4" Style="width:54px; height:54px;"></MudIcon>
+                <div>
+                    <MudText Typo="Typo.subtitle1" Class="mud-text-secondary mb-n1">Pending Verified Top Up</MudText>
+                    @if (topUpInfo != null)
+                    {
+                        <MudText Typo="Typo.body1">Count: @topUpInfo.PendingCnt.ToString("N0")</MudText>
+                        <MudText Typo="Typo.body1">Amount: @topUpInfo.PendingAmt.ToString("N0")</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body1">0</MudText>
+                    }
+                </div>
+            </MudPaper>
+        </a>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <a href="/MemberTopUpList">
+            <MudPaper Class="d-flex flex-row pt-6 pb-4" Style="height:120px;">
+                <MudIcon Icon="@Icons.Material.Filled.Public" Color="Color.Success" Class="mx-4" Style="width:54px; height:54px;"></MudIcon>
+                <div>
+                    <MudText Typo="Typo.subtitle1" Class="mud-text-secondary mb-n1">New Top Up</MudText>
+                    @if (topUpInfo != null)
+                    {
+                        <MudText Typo="Typo.body1">Count: @topUpInfo.NewCnt.ToString("N0")</MudText>
+                        <MudText Typo="Typo.body1">Amount: @topUpInfo.NewAmt.ToString("N0")</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body1">0</MudText>
+                    }
+                </div>
+            </MudPaper>
+        </a>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <a href="/MemberTopUpList">
+            <MudPaper Class="d-flex flex-row pt-6 pb-4" Style="height:120px;">
+                <MudIcon Icon="@Icons.Custom.Uncategorized.Radioactive" Color="Color.Warning" Class="mx-4" Style="width:54px; height:54px;"></MudIcon>
+                <div>
+                    <MudText Typo="Typo.subtitle1" Class="mud-text-secondary mb-n1">Failed/Expired Top Up</MudText>
+                    @if (topUpInfo != null)
+                    {
+                        <MudText Typo="Typo.body1">Count: @topUpInfo.FailedCnt.ToString("N0")</MudText>
+                        <MudText Typo="Typo.body1">Amount: @topUpInfo.FailedAmt.ToString("N0")</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body1">0</MudText>
+                    }
+                </div>
+            </MudPaper>
+        </a>
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6">
+        <MudCard Style="height:100%;">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">username: @username</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent Class="px-0">
+                <MudList Clickable="true">
+                    <MudListItem>
+                        <div class="d-flex flex-row">
+                            <MudAvatar Class="mud-elevation-25">
+                                <MudIcon Icon="@Icons.Custom.Brands.GitHub" Class="mx-4" />
+                            </MudAvatar>
+                            <div class="ml-6">
+                                <MudText Typo="Typo.subtitle2">Issues rising</MudText>
+                                <MudText Typo="Typo.body2">Issues is almost reaching 100</MudText>
+                            </div>
+                            <MudChip Label="true" Color="Color.Error" Size="Size.Small" Class="ml-auto mud-elevation-25">Danger</MudChip>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex flex-row">
+                            <MudAvatar Class="mud-elevation-25">
+                                <MudIcon Icon="@Icons.Custom.Uncategorized.Radioactive" Class="mx-4" />
+                            </MudAvatar>
+                            <div class="ml-6">
+                                <MudText Typo="Typo.subtitle2">Incident in plant number 4</MudText>
+                                <MudText Typo="Typo.body2">Fire in reactor core</MudText>
+                            </div>
+                            <MudChip Label="true" Color="Color.Info" Size="Size.Small" Class="ml-auto mud-elevation-25">Minor</MudChip>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex flex-row">
+                            <MudAvatar Class="mud-elevation-25">
+                                <MudIcon Icon="@Icons.Material.Filled.Person" Class="mx-4" />
+                            </MudAvatar>
+                            <div class="ml-6">
+                                <MudText Typo="Typo.subtitle2">Occupational injury</MudText>
+                                <MudText Typo="Typo.body2">Employee broke a finger while writing some code</MudText>
+                            </div>
+                            <MudChip Label="true" Color="Color.Success" Size="Size.Small" Class="ml-auto mud-elevation-25">Dismissed</MudChip>
+                        </div>
+                    </MudListItem>
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="12" md="6">
+
+    </MudItem>
+
+</MudGrid>
+
+
+@code {
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationStateTask { set; get; }
+
+    bool loaded;
+    public DateTime drawDt { get; set; }
+    private string username { set; get; }
+    public string UserId { get; set; }
+    public TopUpInfoSummary? topUpInfo { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authStat = await AuthenticationStateTask;
+        var user = authStat.User;
+
+        if (!user.Identity.IsAuthenticated)
+        {
+            _navManager.NavigateTo("./Identity/Account/login", true);
+            //_navManager.NavigateTo("./dashboard");
+        }
+        else
+        {
+
+            var currentUser = await UserManager.GetUserAsync(user);
+            username = currentUser.UserName;
+            UserId = currentUser.Id;
+        }
+
+        drawDt = DateTime.Now.Date;
+        await GetTopUpInfoTaskAsync(drawDt, drawDt);
+
+        loaded = true;
+    }
+
+    async Task GetTopUpInfoTaskAsync(DateTime DtFr, DateTime DtTo)
+    {
+        topUpInfo = await _admTopUpService.Q_TopUpInfoSummary(DtFr, DtTo);
+        StateHasChanged();
+    }
+
+
+    async void OnDateChanged(DateTime? dt)
+    {
+
+        DateTime selectedDate = dt.HasValue ? dt.Value : default(DateTime);
+
+        drawDt = selectedDate;
+
+        await GetTopUpInfoTaskAsync(drawDt, drawDt);
+
+        StateHasChanged();
+    }
+
+}

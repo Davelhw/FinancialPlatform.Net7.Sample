@@ -1,0 +1,43 @@
+﻿@page "/UsdtTopUp"
+@layout BlankLayout
+
+
+<div class="page-content">
+    <FinancialPlatform.Web.Pages.Components.PageTitleSmall isLogin=@isLogin PageTitle="@PageTitle" />
+
+    <div class="card card-style">
+        <div class="card bg-13" data-card-height="250" style="height: 250px;">
+
+            <div class="card-bottom pb-4 ps-3">
+                <h6 class="font-400">Hi <b>@RequesterName</b>, your USDT top up request for </h6>
+                <h4>@MerchantName</h4>
+                <h5>@MRefId</h5>
+            </div>
+
+            <div class="card-overlay bg-gradient-fade rounded-0"></div>
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "ref")]
+    public string MRefId { get; set; }
+
+    public bool isLogin { get; set; }
+    public string PageTitle { get; set; } = "USDT Top Up";
+
+    public long ReqId { get; set; }
+    public string MerchantName { get; set; } = "(n/a)";
+    public string RequesterName { get; set; } = "(n/a)";
+    public string MerchantCode { get; set; }
+    public string MerchantRefId { get; set; }
+    public decimal RequestAmt { get; set; }
+    public string TransRef { get; set; }
+    public string MBCode { get; set; }
+    public string PMCode { get; set; }
+
+
+}

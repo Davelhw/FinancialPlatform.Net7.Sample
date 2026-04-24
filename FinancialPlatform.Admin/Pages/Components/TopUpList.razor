@@ -1,0 +1,218 @@
+﻿@namespace FinancialPlatform.Admin.Components
+@inject IAdmTopUpService _admTopUpServ
+
+<MudPaper Class="py-1 px-2">
+    <MudGrid Spacing="2">
+        <MudItem sm="12" md="6" lg="6">
+            <MudDateRangePicker Label="Select Date Range" DateFormat="dd/MM/yyyy" @bind-DateRange="_dateRange"
+                                TitleDateFormat="ddd, dd MMM yyyy" />
+        </MudItem>
+        <MudItem sm="12" md="6" lg="6">
+            <div class="d-flex">
+                <MudTextField @bind-Value="_query" Variant="Variant.Outlined" />
+                <MudIconButton Color="Color.Primary" Icon="@Icons.Filled.Search"
+                               OnClick="async () => await GetTopUpAsync(1)" />
+            </div>
+        </MudItem>
+        <MudItem sm="12" md="12" lg="12">
+            @*
+                add filter here
+                filter by each top up status
+            *@
+            <MudRadioGroup T="int" @bind-SelectedOption="ReqStatusOption">
+                <MudRadio Option="0" Color="Color.Primary" UnCheckedColor="Color.Default" Size="Size.Large">All Request
+                </MudRadio>
+                <MudRadio Option="1" Color="Color.Primary" UnCheckedColor="Color.Default" Size="Size.Large">New Request
+                </MudRadio>
+                <MudRadio Option="2" Color="Color.Warning" UnCheckedColor="Color.Default" Size="Size.Large">Pending
+                    Receipt</MudRadio>
+                    <MudRadio Option="3" Color="Color.Warning" UnCheckedColor="Color.Default" Size="Size.Large">Pending
+                        Verification</MudRadio>
+                        <MudRadio Option="4" Color="Color.Success" UnCheckedColor="Color.Default" Size="Size.Large">Completed
+                            Request</MudRadio>
+                            <MudRadio Option="5" Color="Color.Error" UnCheckedColor="Color.Default" Size="Size.Large">
+                                Expired/Cancelled Request</MudRadio>
+                            </MudRadioGroup>
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
+
+                <MudDivider Class="my-4" />
+                <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Refresh" OnClick="(() => GetTopUpAsync())"
+                           Color="Color.Primary">Refresh</MudButton>
+                <MudDivider Class="my-4" />
+
+                @if (_isBusy)
+                {
+                    <MudGrid Spacing="2">
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                        <MudItem sm="12" md="4" lg="3">
+                            <TopUpCard IsBusy="true" />
+                        </MudItem>
+                    </MudGrid>
+                }
+                else
+                {
+                    <MudGrid Spacing="2">
+                        @if (results != null)
+                        {
+                            if (results.Count > 0)
+                            {
+                                foreach (var res in results)
+                                {
+                                    <MudItem sm="12" md="4" lg="3">
+                                        <TopUpCard MerchantCode="@res.MerchantCode" MerchantRefId="@res.MerchantRefId" UserId="@UserId" IsBusy=true />
+                                    </MudItem>
+                                }
+                            }
+                            else
+                            {
+                                <MudItem sm="12" md="12" lg="12">
+                                    <MudText>No record found</MudText>
+                                </MudItem>
+                            }
+                        }
+                        else
+                        {
+                            <MudItem sm="12" md="12" lg="12">
+                                <MudText>No record found</MudText>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+
+@*<div class="d-flex justify-center py-2 px-1 mt-6">
+    @for(int i = 1;i <= _result.TotalPages; i++)
+    {
+    int index = i;
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mr-1"
+    OnClick="async () => await GetTopUpAsync(index)" Disabled="@(_pageNumber == index)">@index</MudButton>
+    }
+    </div>*@
+
+
+@code {
+
+    private bool _isBusy { get; set; }
+    private int _pageNumber = 1;
+    private int _pageSize = 10;
+    private string _query = string.Empty;
+
+    MudDateRangePicker _picker;
+    public DateRange _dateRange { get; set; }
+
+    [Parameter]
+    public string UserId { get; set; }
+
+    [Parameter]
+    public Func<string, int, int, Task<PagedList<MerchantTopUpRequestPaymentDetModel>>> FetchPlans { get; set; }
+
+    [Parameter]
+    public EventCallback<MerchantTopUpRequestPaymentDetModel> OnViewClicked { get; set; }
+
+    [Parameter]
+    public EventCallback<MerchantTopUpRequestPaymentDetModel> OnEditClicked { get; set; }
+
+    [Parameter]
+    public EventCallback<MerchantTopUpRequestPaymentDetModel> OnDeleteClicked { get; set; }
+
+    private List<MerchantTopUpRequestPaymentDetModel> results { get; set; }
+    // private PagedList<MerchantTopUpRequestPaymentDetModel> _result = new();
+
+    public int ReqStatusOption { get; set; } = 0;
+
+
+    protected async override Task OnInitializedAsync()
+    {
+        if (_dateRange == null)
+        {
+            DateTime dt = TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Singapore Standard Time"));
+            _dateRange = new();
+            _dateRange.Start = dt;
+            _dateRange.End = dt.AddDays(1);
+        }
+        await GetTopUpAsync();
+    }
+
+    private async Task GetTopUpAsync(int pageNumber = 1)
+    {
+        DateTime dt = TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Singapore Standard Time"));
+        // dtFr = new DateTime(dt.Year, dt.Month, dt.Day).AddDays(-1000);
+        // dtTo = new DateTime(dt.Year, dt.Month, dt.Day).AddDays(1);
+
+        DateTime dtFr = new DateTime(dt.Year, dt.Month, dt.Day);
+        DateTime dtTo = new DateTime(dt.Year, dt.Month, dt.Day).AddDays(1);
+
+        if (_picker != null)
+        {
+            dtFr = _picker.DateRange.Start.HasValue ? _picker.DateRange.Start.Value : dt;
+            dtTo = _picker.DateRange.End.HasValue ? _picker.DateRange.End.Value : dt.AddDays(1);
+        }
+
+        if (_dateRange != null)
+        {
+            dtFr = _dateRange.Start.Value;
+            dtTo = _dateRange.End.Value;
+        }
+
+        _pageNumber = pageNumber;
+        _isBusy = true;
+
+        switch (ReqStatusOption)
+        {
+            case 1:
+                results = await _admTopUpServ.Q_All_MerchantTopUpRequestPaymentDet(dtFr, dtTo, "N");
+                break;
+            case 2:
+                results = await _admTopUpServ.Q_All_MerchantTopUpRequestPaymentDet(dtFr, dtTo, "U");
+                break;
+            case 3:
+                results = await _admTopUpServ.Q_All_MerchantTopUpRequestPaymentDet(dtFr, dtTo, "U");
+                break;
+            case 4:
+                results = await _admTopUpServ.Q_All_MerchantTopUpRequestPaymentDet(dtFr, dtTo, "C");
+                break;
+            case 5:
+                results = await _admTopUpServ.Q_All_MerchantTopUpRequestPaymentDet(dtFr, dtTo, "E");
+                break;
+            default:
+                results = await _admTopUpServ.Q_All_MerchantTopUpRequestPaymentDet(dtFr, dtTo, "");
+                break;
+
+        }
+
+        //_result = await FetchPlans?.Invoke(_query, _pageNumber, _pageSize);
+        _isBusy = false;
+
+        StateHasChanged();
+    }
+
+    async Task OnDateChanged()
+    {
+
+        await GetTopUpAsync(1);
+
+        StateHasChanged();
+    }
+
+}

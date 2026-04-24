@@ -1,0 +1,425 @@
+﻿@namespace FinancialPlatform.Admin.Components
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Services
+@inject IAdmTopUpService _admTopUpServ
+@inject IJSRuntime _jsRuntime
+
+@if (IsBusy)
+{
+    <MudCard Elevation="0">
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="200px" />
+        <MudCardContent>
+            <MudSkeleton Width="30%" Height="42px;" />
+            <MudSkeleton Width="80%" />
+            <MudSkeleton Width="100%" />
+        </MudCardContent>
+        <MudCardActions>
+            <MudSkeleton Width="64px" Height="40px" Class="ml-2" />
+            <MudSkeleton Width="105px" Height="40px" Class="ml-3" />
+        </MudCardActions>
+    </MudCard>
+}
+else
+{
+    if (TopUpRequest != null)
+    {
+        <MudCard>
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudGrid Spacing="2">
+
+                        <MudItem sm="5" md="5" lg="5">
+                            <MudText Typo="Typo.body1" Align="Align.Left">Top Up Amount: </MudText>
+                        </MudItem>
+                        <MudItem sm="7" md="7" lg="7">
+                            <MudText Typo="Typo.body1" Align="Align.Right"><b>@TopUpRequest?.RequestAmt.ToString("#,##0.00")</b>
+                            </MudText>
+                        </MudItem>
+
+                        <MudItem sm="12" md="12" lg="12">
+                            <MudText Typo="Typo.body1" Align="Align.Left">Status: </MudText>
+                        </MudItem>
+                        <MudItem sm="12" md="12" lg="12">
+                            <MudText Typo="Typo.body1" Align="Align.Right"><b>@TopUpRequest?.TopUpStatusDesc</b></MudText>
+                        </MudItem>
+
+                    </MudGrid>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudGrid Spacing="2">
+                    <MudItem sm="5" md="5" lg="5">
+                        <MudText Typo="Typo.body2" Align="Align.Left">Transfer Ref: </MudText>
+                    </MudItem>
+                    <MudItem sm="7" md="7" lg="7">
+                        <MudText Typo="Typo.body2" Align="Align.Right">@TopUpRequest?.MerchantRefId</MudText>
+                    </MudItem>
+                    <MudItem sm="5" md="5" lg="5">
+                        <MudText Typo="Typo.body2" Align="Align.Left">Date time: </MudText>
+                    </MudItem>
+                    <MudItem sm="7" md="7" lg="7">
+                        <MudText Typo="Typo.body2" Align="Align.Right"><b>@TopUpRequest?.RequestDateTime.ToString("yyyy-MM-dd HH:mm:ss")</b></MudText>
+                    </MudItem>
+
+                    <MudItem sm="5" md="5" lg="5">
+                        <MudText Typo="Typo.body2" Align="Align.Left">Requester Name: </MudText>
+                    </MudItem>
+                    <MudItem sm="7" md="7" lg="7">
+                        <MudText Typo="Typo.body2" Align="Align.Right">@TopUpRequest?.RequesterName</MudText>
+                    </MudItem>
+
+                    <MudItem sm="5" md="5" lg="5">
+                        <MudText Typo="Typo.body2" Align="Align.Left">Bank: </MudText>
+                    </MudItem>
+                    <MudItem sm="7" md="7" lg="7">
+                        <MudText Typo="Typo.body2" Align="Align.Right">@TopUpRequest?.BankCode</MudText>
+                    </MudItem>
+                    <MudItem sm="5" md="5" lg="5">
+                        <MudText Typo="Typo.body2" Align="Align.Left">Account Name: </MudText>
+                    </MudItem>
+                    <MudItem sm="7" md="7" lg="7">
+                        <MudText Typo="Typo.body2" Align="Align.Right">@TopUpRequest?.AccountName</MudText>
+                    </MudItem>
+                    <MudItem sm="5" md="5" lg="5">
+                        <MudText Typo="Typo.body2" Align="Align.Left">Account No: </MudText>
+                    </MudItem>
+                    <MudItem sm="7" md="7" lg="7">
+                        <MudText Typo="Typo.body2" Align="Align.Right">@TopUpRequest?.AccountNo</MudText>
+                    </MudItem>
+                </MudGrid>
+            </MudCardContent>
+
+            <MudDivider DividerType="DividerType.Inset" />
+            <MudCardActions>
+                <MudPaper Class="pa-4 col-12">
+                    <MudPaper Class="pa-0 col-12">
+                        @*<MudCardMedia Image="@ImgPath" Height="200" onclick="@(() => ShowReceiptDetail(TopUpRequest))" />*@
+                        <MudCardMedia Image="@ImgPath" Height="200" onclick="@(() => ShowReceiptDetail(TopUpRequest))" />
+                    </MudPaper>
+                    <MudForm>
+
+                        @{
+                            switch (TopUpRequest.ReqStatus)
+                            {
+                                //case "N":
+                                // <MudRadioGroup T="string" Required="true" @bind-SelectedOption="@(TopUpRequest.ReqStatus)"
+                RequiredError = "Action type is required!" >
+                // <MudRadio Option="@("C")" Dense="true" Disabled=true>Approve</MudRadio>
+                // <MudRadio Option="@("R")" Dense="false" Disabled=false>Reject</MudRadio>
+                // </MudRadioGroup>
+                // <MudTextField T="string" Label="Remarks" Placeholder="Must enter your remarks!" Required="true"
+                // Value="TopUpRequest.Remarks" RequiredError="Please enter remarks" Lines="3" Disabled=false />
+                // <MudDivider DividerType="DividerType.Inset" />
+                // <MudButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircleOutline"
+                Color = "Color.Primary" Class = "ml-auto mt-3"
+                                // Disabled=false OnClick="(() => TopUpAction(TopUpRequest.ReqId))">Submit</MudButton>
+                                // break;
+                                case "C":
+                                    < MudRadioGroup T = "string" Required = "true" @bind - SelectedOption = "@(TopUpRequest.ReqStatus)"
+                    RequiredError = "Action type is required!" >
+                                        < MudRadio Option = "@("C")" Dense = "true" Disabled = true > Approve </ MudRadio >
+                                        < MudRadio Option = "@("R")" Dense = "false" Disabled = true > Reject </ MudRadio >
+                                    </ MudRadioGroup >
+                                    < MudTextField T = "string" Label = "Remarks" Placeholder = "Must enter your remarks!" Required = "true"
+                                        Value = "TopUpRequest.Remarks" RequiredError = "Please enter remarks" Lines = "3" Disabled = true />
+                                    < MudDivider DividerType = "DividerType.Inset" />
+                                    < MudButton Variant = "Variant.Filled" Icon = "@Icons.Material.Filled.CheckCircleOutline"
+                    Color = "Color.Primary" Class = "ml-auto mt-3" Disabled = true > Submit </ MudButton >
+                                    break;
+                            case "R":
+                                <MudRadioGroup T="string" Required="true" @bind-SelectedOption="@(TopUpRequest.ReqStatus)"
+                                               RequiredError="Action type is required!">
+                                    <MudRadio Option="@("C")" Dense="false" Disabled=true>Approve</MudRadio>
+                                    <MudRadio Option="@("R")" Dense="true" Disabled=true>Reject</MudRadio>
+                                </MudRadioGroup>
+                                <MudTextField T="string" Label="Remarks" Placeholder="Must enter your remarks!" Required="true"
+                                              Value="TopUpRequest.Remarks" RequiredError="Please enter remarks" Lines="3" Disabled=true />
+                                <MudDivider DividerType="DividerType.Inset" />
+                                <MudButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircleOutline"
+                                           Color="Color.Primary" Class="ml-auto mt-3" Disabled=true>Submit</MudButton>
+                                break;
+                            default:
+                                <MudRadioGroup T="string" Required="true" @bind-SelectedOption="@SelectedOption"
+                                               RequiredError="Action type is required!">
+                                    <MudRadio Option="@("C")" Disabled=false>Approve</MudRadio>
+                                    <MudRadio Option="@("R")" Disabled=false>Reject</MudRadio>
+                                </MudRadioGroup>
+                                <MudTextField T="string" Label="Remarks" Placeholder="Must enter your remarks!" Required="true"
+                                              @bind-value="Remarks" RequiredError="Please enter remarks" Lines="3" Disabled=false />
+                                <MudDivider DividerType="DividerType.Inset" />
+                                <MudButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircleOutline"
+                                           Color="Color.Primary" Class="ml-auto mt-3" Disabled=false
+                                           OnClick="(() => TopUpAction(TopUpRequest.ReqId))">Submit</MudButton>
+                                break;
+                            }
+                        }
+
+
+                    </MudForm>
+                </MudPaper>
+            </MudCardActions>
+
+            @*<img alt="" src="https://files.example.com/@TopUpRequest?.PaymentImgVirtualPath"
+    id="@TopUpRequest?.MerchantRefId"
+    onclick="jspopupimg('@MerchantRefId');"
+    data-imgpath="https://files.example.com/@TopUpRequest?.PaymentImgVirtualPath"
+    data-title="@MerchantRefId"
+    Class="imgpopup" Height="150" />*@
+        </MudCard>
+    }
+}
+
+@code {
+
+    [Inject] ISnackbar Snackbar { get; set; }
+    MudForm form;
+
+    [Parameter]
+    public string MerchantCode { get; set; }
+
+    [Parameter]
+    public string MerchantRefId { get; set; }
+
+    [Parameter]
+    public string UserId { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [CascadingParameter]
+    public IModalService Modal { get; set; }
+
+    //[Parameter]
+    //public EventCallback<MerchantTopUpRequestPaymentDetModel> OnViewClicked { get; set; }
+
+    //[Parameter]
+    //public EventCallback<MerchantTopUpRequestPaymentDetModel> OnDeleteClicked { get; set; }
+
+    //[Parameter]
+    //public EventCallback<MerchantTopUpRequestPaymentDetModel> OnEditClicked { get; set; }
+
+    public MerchantTopUpRequestPaymentDetModel? TopUpRequest { get; set; }
+    public string SelectedOption { get; set; }
+    public string Remarks { get; set; }
+    public string ImgPath { get; set; }
+
+    //public enum AppRej
+    //{
+    // APP,
+    // REJ
+    //}
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        //var authState = await authenticator.GetAuthenticationStateAsync();
+        //var user = authState.User;
+
+        //if (user.Identity != null)
+        //{
+        // AdmName = user.Identity.Name;
+        //}
+
+        await GetTopUpDataAsync();
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await GetTopUpDataAsync();
+        StateHasChanged();
+    }
+
+    private async Task GetTopUpDataAsync()
+    {
+        TopUpRequest = await _admTopUpServ.Q_MerchantTopUpRequestPaymentDet(MerchantCode, MerchantRefId);
+
+        if (TopUpRequest != null)
+        {
+            if (!String.IsNullOrEmpty(TopUpRequest.PaymentImgVirtualPath))
+            {
+                ImgPath = "https://files.example.com/" + TopUpRequest.PaymentImgVirtualPath;
+            }
+            else
+            {
+                ImgPath = "images/notfound.png";
+            }
+        }
+
+        IsBusy = false;
+        StateHasChanged();
+
+    }
+
+
+    async void ShowReceiptDetail(MerchantTopUpRequestPaymentDetModel model)
+    {
+        //var parameters = new ModalParameters();
+        //parameters.Add("TopUpRequest", model);
+
+        //var options = new ModalOptions()
+        // {
+        // HideHeader = false,
+        // Class = "custom-modal-high-zindex"
+        // };
+        //ContentScrollable = true,
+
+        //Modal.Show<ViewReceipt>("View Receipt: " + model.MerchantRefId, parameters, options);
+
+        //openImgWindow
+        if (!String.IsNullOrEmpty(model.PaymentImgVirtualPath))
+        {
+            await _jsRuntime.InvokeVoidAsync("openImgWindow", "https://files.example.com/" + model.PaymentImgVirtualPath);
+        }
+        else
+        {
+            await _jsRuntime.InvokeVoidAsync("openImgWindow", "https://files.example.com/images/notfound.png");
+        }
+
+
+    }
+
+    private async Task TopUpAction(long ReqId)
+    {
+        string errMsg;
+        try
+        {
+            if (TopUpRequest != null)
+            {
+                if (Remarks == null || Remarks.Trim().Length == 0)
+                {
+                    errMsg = "Remarks cannot be empty!";
+                    Snackbar.Add(errMsg, Severity.Warning);
+
+                    StateHasChanged();
+                    return;
+                }
+                //AppRej? SelectedOption = null;
+                switch (SelectedOption)
+                {
+                    case null:
+                        errMsg = "Please select action type: Approve or Reject!";
+                        Snackbar.Add(errMsg, Severity.Warning);
+
+                        break;
+                    case "C":
+                        if (TopUpRequest.ReqStatus == "U")
+                        {
+                            ApproveTopUpRequest appRequest = new();
+
+                            appRequest.ReqId = TopUpRequest.ReqId;
+                            appRequest.ApproveReqStatus = "C";
+                            appRequest.ReasonCode = "APP";
+                            appRequest.Remarks = Remarks;
+                            appRequest.AdmUID = UserId;
+
+                            TopUpReqStatusResponse appStatusResponse = await _admTopUpServ.ApproveTopUpStatus(appRequest);
+
+                            if (appStatusResponse.UpdateResult == true)
+                            {
+                                //PaymentStatusUpdateResponse statusUpdate = await _admTopUpServ.GetTopUpStatusDetByReqId(TopUpRequest.ReqId);
+
+                                //PaymentStatusUpdateRequest payStatusUpdateRequest = new();
+
+                                //payStatusUpdateRequest.ChannelCode = statusUpdate.ChannelCode;
+                                //payStatusUpdateRequest.ApiKey = statusUpdate.ApiKey;
+                                //payStatusUpdateRequest.ApiSecret = statusUpdate.ApiSecret;
+                                //payStatusUpdateRequest.MerchantRefId = statusUpdate.MerchantRefId;
+                                //payStatusUpdateRequest.TopUpStatus = statusUpdate.TopUpStatus;
+                                //payStatusUpdateRequest.UpdateDt = statusUpdate.UpdateDt;
+                                //payStatusUpdateRequest.StatusMessage = statusUpdate.StatusMessage;
+
+                                //var res = httpService.Post<PaymentStatusUpdateRequest>(statusUpdate.MerchantStatusUpdateUrl,
+                                // new
+                                // {
+                                // payStatusUpdateRequest.ChannelCode,
+                                // payStatusUpdateRequest.ApiKey,
+                                // payStatusUpdateRequest.ApiSecret,
+                                // payStatusUpdateRequest.MerchantRefId,
+                                // payStatusUpdateRequest.TopUpStatus,
+                                // payStatusUpdateRequest.UpdateDt,
+                                // payStatusUpdateRequest.StatusMessage
+                                // });
+
+                                errMsg = "Top Up Request has been approved";
+                                Snackbar.Add(errMsg, Severity.Success);
+
+                            }
+                            else
+                            {
+                                errMsg = appStatusResponse.ResultDesc;
+                                Snackbar.Add(errMsg, Severity.Error);
+                            }
+                        }
+                        else
+                        {
+                            errMsg = "Approve Not Allowed while receipt is NOT uploaded!";
+                            Snackbar.Add(errMsg, Severity.Error);
+                        }
+
+                        break;
+                    case "R":
+                        RejectTopUpRequest rejRequest = new();
+
+                        rejRequest.ReqId = TopUpRequest.ReqId;
+                        rejRequest.RejectReqStatus = "R";
+                        rejRequest.ReasonCode = "REJ";
+                        rejRequest.Remarks = Remarks;
+                        rejRequest.AdmUID = UserId;
+
+                        TopUpReqStatusResponse rejStatusResponse = await _admTopUpServ.RejectTopUpStatus(rejRequest);
+
+                        if (rejStatusResponse.UpdateResult == true)
+                        {
+                            //PaymentStatusUpdateResponse statusUpdate = await _admTopUpServ.GetTopUpStatusDetByReqId(TopUpRequest.ReqId);
+
+                            //PaymentStatusUpdateRequest payStatusUpdateRequest = new();
+
+                            //payStatusUpdateRequest.ChannelCode = statusUpdate.ChannelCode;
+                            //payStatusUpdateRequest.ApiKey = statusUpdate.ApiKey;
+                            //payStatusUpdateRequest.ApiSecret = statusUpdate.ApiSecret;
+                            //payStatusUpdateRequest.MerchantRefId = statusUpdate.MerchantRefId;
+                            //payStatusUpdateRequest.TopUpStatus = statusUpdate.TopUpStatus;
+                            //payStatusUpdateRequest.UpdateDt = statusUpdate.UpdateDt;
+                            //payStatusUpdateRequest.StatusMessage = statusUpdate.StatusMessage;
+
+                            //var res = await httpService.Post<PaymentStatusUpdateRequest>(statusUpdate.MerchantStatusUpdateUrl,
+                            // new
+                            // {
+                            // payStatusUpdateRequest.ChannelCode,
+                            // payStatusUpdateRequest.ApiKey,
+                            // payStatusUpdateRequest.ApiSecret,
+                            // payStatusUpdateRequest.MerchantRefId,
+                            // payStatusUpdateRequest.TopUpStatus,
+                            // payStatusUpdateRequest.UpdateDt,
+                            // payStatusUpdateRequest.StatusMessage
+                            // });
+
+                            errMsg = "Top Up Request has been rejected";
+                            Snackbar.Add(errMsg, Severity.Warning);
+
+
+                        }
+                        else
+                        {
+                            errMsg = rejStatusResponse.ResultDesc;
+                            Snackbar.Add(errMsg, Severity.Error);
+                        }
+
+                        break;
+
+                }
+
+            }
+            await GetTopUpDataAsync();
+            StateHasChanged();
+
+        }
+        catch (Exception ex)
+        {
+            errMsg = ex.Message;
+            Snackbar.Add(errMsg, Severity.Error);
+        }
+    }
+
+}

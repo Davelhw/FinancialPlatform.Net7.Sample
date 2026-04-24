@@ -1,0 +1,36 @@
+﻿@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirm email";
+}
+
+<div class="page-content">
+
+    <div class="page-title page-title-small">
+        <h2><a asp-page="./" asp-area="" data-back-button><i class="fa fa-arrow-left"></i></a>Email Confirmation</h2>
+        <a href="#" data-menu="menu-main" class="bg-fade-highlight-light shadow-xl preload-img" data-src="images/avatars/5s.png"></a>
+    </div>
+    <div class="card header-card shape-rounded" data-card-height="150">
+        <div class="card-overlay bg-highlight opacity-95"></div>
+        <div class="card-overlay dark-mode-tint"></div>
+        <div class="card-bg preload-img" data-src="images/pictures/20s.jpg"></div>
+    </div>
+
+    <div class="card card-style">
+        <div class="content text-center pt-4">
+            <h1><i class="fa fa-user-check color-green-dark fa-3x"></i></h1>
+            <h2 class="pt-4">Email Confirmed</h2>
+            <p class="boxed-text-l">
+                <partial name="_StatusMessage" model="Model.StatusMessage" />
+            </p>
+
+            @*<div class="row mb-4">
+            <div class="col-6 pe-0"><a href="#" class="back-button btn btn-m btn-center-m bg-highlight rounded-sm font-800 text-uppercase">Back Home</a></div>
+            <div class="col-6 ps-0"><a href="#" class="back-button btn btn-m btn-center-m bg-highlight rounded-sm font-800 text-uppercase">Contact</a></div>
+            </div>*@
+        </div>
+    </div>
+</div>
+
+
+

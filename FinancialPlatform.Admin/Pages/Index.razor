@@ -1,0 +1,33 @@
+﻿@page "/"
+
+@inject NavigationManager _navManager
+
+<PageTitle>Index</PageTitle>
+<MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-4">Index Page</MudText>
+<MudDivider DividerType="DividerType.FullWidth" Class="my-2" />
+
+<MudText Typo="Typo.h6" Color="Color.Success" Class="mb-4">Click on Menu to navigate to your daily work page</MudText>
+
+
+@code {
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationStateTask { set; get; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        var authStat = await AuthenticationStateTask;
+        var user = authStat.User;
+
+        if (!user.Identity.IsAuthenticated)
+        {
+            _navManager.NavigateTo("./Identity/Account/login", true);
+            //_navManager.NavigateTo("./dashboard");
+        }
+        else
+        {
+            _navManager.NavigateTo("./dashboard");
+        }
+    }
+
+}

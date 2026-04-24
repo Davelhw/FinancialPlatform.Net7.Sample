@@ -1,0 +1,42 @@
+﻿@page "/dashboard"
+@using FinancialPlatform.Web.Data
+@inject UserManager<ApplicationUser> _userManager
+@inject NavigationManager _nav
+
+<div class="page-content">
+
+    <FinancialPlatform.Web.Pages.Components.PageTitleGreetings isLogin=@isLogin greetname="@greetname" />
+
+    <FinancialPlatform.Web.Pages.Components.PaymentCard UserId="@uid" />
+
+</div>
+
+@code {
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationStateTask { set; get; }
+
+    public bool isLogin { get; set; }
+    public string greetname { get; set; } = "FinancialPlatform";
+    public string uid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authStat = await AuthenticationStateTask;
+        var user = authStat.User;
+
+        if (user.Identity.IsAuthenticated)
+        {
+            var currentUser = await _userManager.GetUserAsync(user);
+            isLogin = true;
+            greetname = currentUser.NickName;
+            uid = currentUser.Id;
+        }
+        else
+        {
+            var url = _nav.ToAbsoluteUri(_nav.Uri);
+            var urllogin = "/Identity/Account/Login?returnUrl=" + System.Web.HttpUtility.UrlEncode(url.AbsolutePath + url.Query);
+            _nav.NavigateTo(urllogin, true);
+        }
+
+    }
+}

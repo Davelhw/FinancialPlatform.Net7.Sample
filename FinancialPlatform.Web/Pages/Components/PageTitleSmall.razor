@@ -1,0 +1,55 @@
+﻿@inject NavigationManager _nav
+
+<div class="page-title page-title-small">
+    <h2><a href="#" data-back-button><i class="fa fa-arrow-left"></i></a>@PageTitle</h2>
+
+    <a href="@ReturnUrl" data-menu="menu-main" class="bg-fade-highlight-light shadow-xl preload-img entered loaded"
+       data-src="images/avatars/5s.png" data-ll-status="loaded" style="background-image: url(images/avatars/5s.png);"></a>
+
+</div>
+<div class="card header-card shape-rounded" data-card-height="150" style="height: 150px;">
+    <div class="card-overlay bg-highlight opacity-95"></div>
+    <div class="card-overlay dark-mode-tint"></div>
+    <div class="card-bg preload-img" data-src="images/pictures/20s.jpg"
+         data-ll-status="loaded" style="background-image: url(images/pictures/20s.jpg);"></div>
+</div>
+
+
+@code {
+    [Parameter]
+    public bool isLogin { get; set; }
+
+    [Parameter]
+    public string PageTitle { get; set; }
+
+    public string ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SetReturnUrl();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await SetReturnUrl();
+        StateHasChanged();
+    }
+
+    private async Task SetReturnUrl()
+    {
+
+        var url = _nav.ToAbsoluteUri(_nav.Uri);
+
+        if (isLogin == true)
+        {
+            ReturnUrl = "#";
+        }
+        else
+        {
+            ReturnUrl = "/Identity/Account/Login?returnUrl=" + System.Web.HttpUtility.UrlEncode(url.AbsolutePath + url.Query);
+        }
+        await Task.Delay(100);
+        StateHasChanged();
+    }
+
+}

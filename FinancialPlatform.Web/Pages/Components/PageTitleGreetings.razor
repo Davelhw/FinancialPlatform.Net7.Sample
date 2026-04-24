@@ -1,0 +1,83 @@
+﻿@using FinancialPlatform.Web.Data
+@inject UserManager<ApplicationUser> _userManager
+@inject NavigationManager _nav
+
+<div class="page-title page-title-large">
+    <h2 data-username="FinancialPlatform!" class="greeting-text">
+        @greeting,<br />@greetname
+    </h2>
+
+    <a href="@ReturnUrl" data-menu="menu-main" class="bg-fade-highlight-light shadow-xl preload-img entered loaded"
+       data-src="images/avatars/5s.png" data-ll-status="loaded" style="background-image: url(images/avatars/5s.png);"></a>
+
+</div>
+
+<div class="card header-card shape-rounded" data-card-height="210" style="height: 210px;">
+    <div class="card-overlay bg-highlight opacity-95"></div>
+    <div class="card-overlay dark-mode-tint"></div>
+    <div class="card-bg preload-img" data-src="images/pictures/20s.jpg"
+         data-ll-status="loaded" style="background-image: url(images/pictures/20s.jpg);"></div>
+</div>
+
+
+@code {
+    [Parameter]
+    public bool isLogin { get; set; }
+
+    [Parameter]
+    public string greetname { get; set; }
+
+    public string greeting { get; set; }
+
+    public string ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        await GreetingAsync();
+
+    }
+
+    async Task GreetingAsync()
+    {
+        await Task.Delay(100);
+        //check if user has login
+        if (DateTime.Now.Hour >= 0 && DateTime.Now.Hour < 12)
+        {
+            greeting = "Good morning";
+        }
+        if (DateTime.Now.Hour >= 12 && DateTime.Now.Hour < 17)
+        {
+            greeting = "Good afternoon";
+        }
+        if (DateTime.Now.Hour >= 17 && DateTime.Now.Hour < 24)
+        {
+            greeting = "Good evening";
+        }
+
+        StateHasChanged();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await SetReturnUrl();
+        StateHasChanged();
+    }
+
+    private async Task SetReturnUrl()
+    {
+
+        var url = _nav.ToAbsoluteUri(_nav.Uri);
+
+        if (isLogin == true)
+        {
+            ReturnUrl = "#";
+        }
+        else
+        {
+            ReturnUrl = "/Identity/Account/Login?returnUrl=" + System.Web.HttpUtility.UrlEncode(url.AbsolutePath + url.Query);
+        }
+
+        StateHasChanged();
+    }
+}

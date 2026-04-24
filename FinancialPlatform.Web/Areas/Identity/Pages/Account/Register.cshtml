@@ -1,0 +1,105 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="page-content">
+    <div class="page-title page-title-small">
+        <h2><a href="#" data-back-button><i class="fa fa-arrow-left"></i></a>Sign Up</h2>
+        <a href="#" data-menu="menu-main" class="bg-fade-highlight-light shadow-xl preload-img" data-src="images/avatars/5s.png"></a>
+    </div>
+    <div class="card header-card shape-rounded" data-card-height="150">
+        <div class="card-overlay bg-highlight opacity-95"></div>
+        <div class="card-overlay dark-mode-tint"></div>
+        <div class="card-bg preload-img" data-src="images/pictures/20s.jpg"></div>
+    </div>
+
+    <div class="card card-style">
+        <div class="content mt-2 mb-0">
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <br />
+                <h2 class="mb-4 mt-4"><i class="fa-solid fa-user-plus color-blue-dark"></i> Register FinancialPlatform Account</h2>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="input-style no-borders has-icon validate-field mb-4 mt-4">
+                    <i class="fa fa-qrcode"></i>
+                    <input asp-for="Input.ReferralCode" class="form-control" value="@Model.ReferralCode" placeholder="Referral" />
+                    <label asp-for="Input.ReferralCode"></label>
+                    <span asp-validation-for="Input.ReferralCode" class="text-danger"></span>
+                    <em>(optional)</em>
+                </div>
+                <div class="input-style no-borders has-icon validate-field">
+                    <i class="fa fa-signature"></i>
+                    <input asp-for="Input.Nickname" class="form-control" placeholder="Nickname" />
+                    <label asp-for="Input.Nickname"></label>
+                    <span asp-validation-for="Input.Nickname" class="text-danger"></span>
+                    <em>(required)</em>
+                </div>
+                <div class="input-style no-borders has-icon validate-field mt-2">
+                    <i class="fa fa-at"></i>
+                    <input asp-for="Input.Email" type="email" class="form-control validate-email" id="form1aa" placeholder="Email">
+                    <label asp-for="Input.Email" for="form1aa" class="color-blue-dark font-10 mt-1">Email</label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    <em>(required)</em>
+                </div>
+                <div class="input-style no-borders has-icon validate-field mt-2">
+                    <i class="fa fa-lock"></i>
+                    <input asp-for="Input.Password" type="password" class="form-control validate-password" id="form3a" placeholder="Choose a Password">
+                    <label asp-for="Input.Password" for="form3a" class="color-blue-dark font-10 mt-1">Choose a Password</label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    <em>(required)</em>
+                </div>
+                <div class="input-style no-borders has-icon validate-field mt-2">
+                    <i class="fa fa-lock"></i>
+                    <input asp-for="Input.ConfirmPassword" type="password" class="form-control validate-password" id="form3a1" placeholder="Confirm your Password">
+                    <label asp-for="Input.ConfirmPassword" for="form3a1" class="color-blue-dark font-10 mt-1">Confirm your Password</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                    <em>(required)</em>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary rounded-sm shadow-l bg-green-dark text-uppercase font-900 mt-4">Register</button>
+
+                <div class="divider"></div>
+
+                <p class="text-center">
+                    <a asp-page="./Login" class="color-highlight opacity-80 font-12">Already Registered? Sign in Here</a>
+                </p>
+
+            </form>
+        </div>
+    </div>
+
+@*    <div class="col-md-6 col-md-offset-2">
+        <section>
+            <h3>Use another service to register.</h3>
+            <hr />
+            @{
+                if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                {
+                    <div>
+                        <p>
+                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
+                            about setting up this ASP.NET application to support logging in via external services</a>.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+                        <div>
+                            <p>
+                                @foreach (var provider in Model.ExternalLogins)
+                                {
+                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                                }
+                            </p>
+                        </div>
+                    </form>
+                }
+            }
+        </section>
+    </div>*@
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

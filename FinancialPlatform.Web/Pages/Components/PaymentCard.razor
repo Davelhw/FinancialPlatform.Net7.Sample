@@ -1,0 +1,180 @@
+﻿@inject ICardService _card
+
+<div class="card card-style">
+    <div class="content">
+        <h3 class="font-16">Manage Cards</h3>
+        <p>
+            Add cards or remove them however you need.
+        </p>
+        <button @onclick="(() => AddCardAsync())"
+                class="btn btn-full btn-m bg-highlight rounded-sm shadow-xl font-800 text-uppercase">
+            Add Card
+        </button>
+    </div>
+</div>
+
+@if (addCard)
+{
+    <div id="menu-add-card" class="card card-style" data-menu-height="360" data-menu-effect="menu-over">
+
+        <div class="content">
+            <div class="text-center">
+                <h1 class="pt-3 mt-2 mb-0">Add Card</h1>
+                <p class="mt-n1 color-highlight mb-4">Enter your Card Details</p>
+            </div>
+            <div class="divider divider-margins mb-n3"></div>
+            <div class="content">
+                <div class="row mb-0">
+                    <div class="col-12">
+                        <div class="input-style has-icon input-style-1">
+                            <i class="input-icon fa fa-user"></i>
+                            <span>Card Name</span>
+                            <input type="name" placeholder="Card Name">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="input-style has-icon input-style-1">
+                            <i class="input-icon fa fa-hashtag"></i>
+                            <span>Card Number</span>
+                            <input type="number" placeholder="Card Number">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="input-style input-style-1 opacity-60">
+                            <span>Expiration Date</span>
+                            <input id="bday-month" type="month" name="bday-month" value="2025-06">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="input-style has-icon input-style-1">
+                            <i class="input-icon fa fa-lock"></i>
+                            <span>Security Code</span>
+                            <input type="number" placeholder="Security Code">
+                        </div>
+                    </div>
+                </div>
+                <a href="#"
+                       class="btn btn-full btn-m bg-highlight btm-m rounded-sm shadow-xl font-900 text-uppercase mt-3">Add
+                    Card</a>
+                </div>
+
+            </div>
+        </div>
+    }
+
+    @if (loaded)
+    {
+        if (CardDet != null)
+        {
+            <div class="card card-style bg-13" data-card-height="180" style="height: 220px;">
+                <div class="card-center pe-3">
+                    @if (showCardNo == true)
+                    {
+                        <h3 class="color-white text-end">
+                            @(CardDet.CardNo.Substring(0, 4) + " " + CardDet.CardNo.Substring(4, 4) + " " + CardDet.CardNo.Substring(8,
+                4) + " " + CardDet.CardNo.Substring(12, CardDet.CardNo.Trim().Length - 12))
+                        </h3>
+                    }
+                    else
+                    {
+                        <h3 class="color-white text-end">
+                            @(fmtCardNo + " " + CardDet.CardNo.Trim().Substring(CardDet.CardNo.Trim().Length - 4, 4))
+                        </h3>
+                    }
+                </div>
+                <div class="card-bottom ps-3 pb-2">
+                    <h5 class="color-white">@CardDet.NameOnCard</h5>
+                </div>
+                <div class="card-top pe-3 pt-3 mt-1">
+                    <h4 class="color-white text-end">@CardDet.WalletAmount.ToString("N2")</h4>
+                </div>
+                <div class="card-bottom pe-3 pb-2">
+                    <h5 class="color-white float-end">@CardDet.CreatedDt.AddYears(5).ToString("MM/yy")</h5>
+                </div>
+                <div class="card-overlay bg-gradient"></div>
+            </div>
+
+            <div data-card-height="200" class="card card-style bg-1 rounded-m shadow-l" style="height: 220px;">
+                <div class="card-bottom ps-3 pb-2">
+                    <h5 class="color-white">@CardDet.NameOnCard</h5>
+                </div>
+                <div class="card-bottom mb-3 me-3">
+                    <h1 class="color-white bolder font-40 text-end mb-3"><i class="fab fa-google"></i> 25.00</h1>
+                </div>
+                <div class="card-top mt-4 ms-3">
+                    <h1 class="color-white text-start bolder font-30 mb-0"><i class="fab fa-google"></i>ift Card</h1>
+                    <h5 class="color-white text-start bolder font-13 text-uppercase opacity-40">Redeem FinancialPlatform gifts</h5>
+                </div>
+                <div class="card-overlay bg-gradient"></div>
+                <div class="card-overlay bg-red-light opacity-85"></div>
+            </div>
+
+        }
+    }
+    else
+    {
+        <div class="card card-style bg-13" data-card-height="180" style="height: 220px;">
+            <div class="card-top ps-3 pt-3">
+                <h1 class="color-white font-19"></h1>
+            </div>
+            <div class="card-center pe-3">
+                <h4 class="color-white text-end">Loading...</h4>
+            </div>
+            <div class="card-bottom ps-3 pb-2">
+                <h5 class="color-white">XXXXX XXXXX</h5>
+            </div>
+            <div class="card-bottom pe-3 pb-2">
+                <h5 class="color-white float-end">XX/XX</h5>
+            </div>
+            <div class="card-overlay bg-gradient"></div>
+        </div>
+    }
+
+
+
+
+@code {
+    bool loaded;
+    bool addCard;
+    bool showCardNo;
+    public string fmtCardNo = "**** **** **** ";
+    [Parameter] public string UserId { get; set; }
+
+    public UserCardDetDto? CardDet { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        await GetMemberCardAsync(UserId);
+        showCardNo = false;
+        loaded = true;
+    }
+
+    private async Task AddCardAsync()
+    {
+        addCard = true;
+        StateHasChanged();
+    }
+
+    private async Task GetMemberCardAsync(string uid)
+    {
+        string memberCardTypeCode = "TPAY";
+        CardDet = await _card.GetMemberCardDetailAsync(memberCardTypeCode, uid);
+
+        StateHasChanged();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Automatically renders when next line starts to await
+        //DrawDt = DateTime.Now.Date;
+        await GetMemberCardAsync(UserId);
+        StateHasChanged();
+        // Explicitly render when next line starts to await
+        //await Task.Delay(1000);
+        // Explicitly render when next line starts to await
+        //StateHasChanged();
+        //await Task.Delay(1000);
+    }
+
+}

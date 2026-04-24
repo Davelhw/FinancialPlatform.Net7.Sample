@@ -1,0 +1,72 @@
+﻿
+
+<MudCard>
+    <MudCardContent>
+        <MudImage Src="@ImgPath" Alt="" Class="rounded-lg img-fluid" ObjectFit="ObjectFit.Contain" Style="max-width: 100%; height: auto !important" />
+        <MudText Typo="Typo.body1">@TopUpRequest.MerchantRefId</MudText>
+        <MudText Typo="Typo.body2">@TopUpRequest.BankCode</MudText>
+        <MudText Typo="Typo.body2">@TopUpRequest.PaymentRefNo</MudText>
+        <MudText Typo="Typo.body2">@TopUpRequest.AccountName</MudText>
+        <MudText Typo="Typo.body2">@TopUpRequest.AccountNo</MudText>
+        <MudText Typo="Typo.body2">@TopUpRequest.RequestAmt</MudText>
+    </MudCardContent>
+    <MudCardActions>
+        <MudIconButton Icon="@Icons.Material.Filled.Favorite" Color="Color.Default" />
+        <MudIconButton Icon="@Icons.Material.Filled.Share" Color="Color.Default" />
+        <button @onclick="Cancel" class="btn btn-primary">Cancel</button>
+    </MudCardActions>
+</MudCard>
+
+
+@code {
+    [Parameter]
+    public MerchantTopUpRequestPaymentDetModel TopUpRequest { get; set; }
+
+    [CascadingParameter] 
+    BlazoredModalInstance ModalInstance { get; set; }
+
+    ObjectPosition ImagePosition = ObjectPosition.Center;
+    public string ImgPath { get; set; }
+    public string MerchantRefId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        //var authState = await authenticator.GetAuthenticationStateAsync();
+        //var user = authState.User;
+
+        //if (user.Identity != null)
+        //{
+        //    AdmName = user.Identity.Name;
+        //}
+
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await SetInfo();
+    }
+
+    private async Task SetInfo()
+    {
+
+        if (TopUpRequest != null)
+        {
+            ImgPath = "https://files.example.com/" + TopUpRequest.PaymentImgVirtualPath;
+            MerchantRefId = TopUpRequest.MerchantRefId;
+        }
+        else
+        {
+            ImgPath = "images/notfound.png";
+            MerchantRefId = "";
+        }
+
+        StateHasChanged();
+    }
+
+    void Cancel()
+    {
+        ModalInstance.CancelAsync();
+    }
+}

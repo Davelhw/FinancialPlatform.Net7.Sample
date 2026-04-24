@@ -1,0 +1,513 @@
+﻿@page "/MerchantuserTopup"
+
+@using System.Globalization
+@using Meziantou.Framework
+@using Radzen.Blazor
+@using FinancialPlatform.Web.InputModels
+@using System
+@using System.IO
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Logging
+@using FinancialPlatform.Web.Data
+@inject NavigationManager _nav
+@inject ILogger<MerchantuserTopup> Logger
+@inject ITopUpService _topUpService
+@inject IWebHostEnvironment _env
+@inject UserManager<ApplicationUser> _userManager
+@inject ClipboardService _clipboard
+@inject IJSRuntime _js
+
+<div class="page-content">
+
+    <FinancialPlatform.Web.Pages.Components.PageTitleSmall isLogin=@isLogin PageTitle="@PageTitle" />
+
+    <div class="card card-style">
+
+        <div class="card bg-13" data-card-height="250" style="height: 250px;">
+
+            <div class="card-bottom pb-4 ps-3">
+                <h6 class="font-400">Hi <b>@RequesterName</b>, your top up request for </h6>
+                <h4>@MerchantName</h4>
+            </div>
+
+            <!--
+            <div class="card-bottom pb-4 pe-3">
+                <h4 class="font-30 text-end mb-3">$23<sup class="font-400 font-17 opacity-50">.99</sup></h4>
+                <span class="badge bg-highlight color-white px-2 py-1 mt-n1 text-uppercase d-block float-end">5% Discount</span>
+            </div>
+            -->
+
+            <div class="card-overlay bg-gradient-fade rounded-0"></div>
+        </div>
+
+        @if (IsValidTopUpRefId == true)
+        {
+            <div class="content mt-n2">
+
+                <div class="row">
+                    <div class="col">
+                        <p class="line-height-m">
+                            Please select any of available payment channel, and complete the payment in @TimeLimit minutes, and upload payment receipt as proof of payment <br/>
+                            请选择以下一种支付渠道，并在 @TimeLimit 分钟内完成支付，并上传付款收据作为付款证明
+                        </p>
+                    </div>
+                </div>
+
+                @*
+                <div class="divider mt-4 mb-2"></div>
+                <p>
+                    Select a payment method:
+                </p>
+                <div class="d-flex">
+                    <div class="me-auto px-2">
+                        <button @onclick="(() => SetPaymentTypeAsync(1))">
+                            <img src="images/banks/payment-CashDeposit.png" class="rounded-m shadow-xl img-fluid" alt="" />
+                        </button>
+                    </div>
+                    <div class="ms-auto px-2">
+                        <button @onclick="(() => SetPaymentTypeAsync(2))">
+                            <img src="images/banks/payment-OnlineTransfer.png" class="rounded-m shadow-xl img-fluid" alt="" />
+                        </button>
+                    </div>
+                </div> 
+                *@
+
+                @if (ShowBank == true)
+                {
+                    if (MerchantBankList.Count >= 1)
+                    {
+                        <div class="content" id="tab-banklist">
+                            <div class="tab-controls tabs-small tabs-rounded" data-highlight="bg-highlight">
+                                @foreach (var bank in MerchantBankList)
+                                {
+                                    <a href="#" data-bs-toggle="collapse" data-bs-target="#tab-@bank.BankCode">
+                                        @bank.BankName
+                                    </a>
+                                }
+                            </div>
+
+                            <div class="divider mt-3"></div>
+
+                            @foreach (var bank in MerchantBankList)
+                            {
+                                <div data-bs-parent="#tab-banklist" class="collapse" id="tab-@bank.BankCode" style="">
+                                    <div class="d-flex">
+                                        <div class="input-style float-end w-100 has-borders no-icon input-style-always-active mb-4">
+                                            <input class="form-control font-500 font-12" id="BankName" placeholder="Bank Name" readonly value="@bank.BankName">
+                                            <label for="BankName" class="color-highlight">Bank Name/银行名字</label>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <div class="input-style float-end w-100 has-borders no-icon input-style-always-active mb-4">
+                                            <input class="form-control font-500 font-12" id="AccountName" placeholder="Account Name" readonly value="@bank.AccountName">
+                                            <label for="AccountName" class="color-highlight">Account Name/账户姓名</label>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <div class="input-style float-end w-100 has-borders no-icon input-style-always-active mb-4">
+                                            <input class="form-control font-500 font-12" id="BankAccountNumber" placeholder="Bank Account Number" readonly value="@bank.AccountNo">
+                                            <label for="BankAccountNumber" class="color-highlight">Bank Account Number/银行帐号</label>
+                                        </div>
+                                        <button onclick="@(() => CopyAsync(bank.AccountNo))">Copy 复制</button>
+                                    </div>
+                                    <div class="d-flex">
+                                        <div class="input-style float-end w-100 has-borders no-icon input-style-always-active mb-4">
+                                            <input class="form-control font-500 font-12" id="TransferAmount" placeholder="Transfer Amount" readonly value="@RequestAmt.ToString(FmtAmt)">
+                                            <label for="TransferAmount" class="color-highlight">Transfer Amount/转账金额</label>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <div class="input-style float-end w-100 has-borders no-icon input-style-always-active mb-4">
+                                            <input class="form-control font-500 font-12" id="TransactionReference" placeholder="Transaction Reference" readonly value="@TransRef">
+                                            <label for="TransactionReference" class="color-highlight">Transaction Remark/交易备注</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="divider mt-3"></div>
+                        <div class="d-flex">
+                            <div class="input-style float-end w-100 has-borders no-icon input-style-always-active mb-4">
+                                <InputFile OnChange="e => LoadFiles(e)" class="form-control font-500 font-12" id="UploadReceipt"></InputFile>
+                                <label for="UploadReceipt" class="color-highlight">Upload Receipt/上传收据</label>
+                            </div>
+                        </div>
+                        @foreach (var file in uploadedFiles)
+                        {
+                            <div>
+                                <progress value="@file.UploadedBytes" max="@file.Size"></progress>
+                                @file.UploadedPercentage.ToString("F1")%
+                                (@FormatBytes(file.UploadedBytes) / @FormatBytes(file.Size))
+                            </div>
+                        }
+                        <input id="hfReqId" type="hidden" value="@ReqId" asp-for="InputTopUpPayment.ReqId" />
+                        <input id="hfPMCode" type="hidden" value="@PMCode" asp-for="InputTopUpPayment.PMCode" />
+                        <input id="hfMBCode" type="hidden" value="@MBCode" asp-for="InputTopUpPayment.MBCode" />
+                        <input id="hfPaymentRefNo" type="hidden" value="@TransRef" asp-for="InputTopUpPayment.PaymentRefNo" />
+
+                        @if (ShowUploadedReceipt == true)
+                        {
+                            <div class="divider mt-4 mb-2"></div>
+                            <p>Uploaded Receipt</p>
+                            <span>
+                                Please verify your uploaded receipt, you may upload again to correct any mistaken receipt file.<br/>
+                                请验证您上传的收据，您可以重新上传以更正任何错误的收据文件。
+                            </span>
+                            <div class="d-flex">
+                                <RadzenImage Path="@uploadedImgPath" class="img-fluid border" />
+                            </div>
+                            <div class="divider mt-4 mb-2"></div>
+                            <span>
+                                Please verify your uploaded receipt, you may upload again to correct any mistaken receipt file.<br/>
+                                请验证您上传的收据，您可以重新上传以更正任何错误的收据文件。
+                            </span>
+                            <p class="text-black">
+                                Please allow up to 30 minutes for us to process your top up.<br/>
+                                我们将会在 30 分钟内处理您的充值。
+                            </p>
+                            <p class="text-black">
+                                Should you have any inquiries, kindly chat with our customer service and provide the following reference number: <br/>
+                                如果您有任何疑问，请联系我们的客服并提供以下参考号码：
+                            </p>
+                            <p class="text-black">
+                                Top Up Reference Number 充值参考号: <br/> @TransRef
+                            </p>
+                            <div class="d-flex">
+                                <button id="closeme" class="btn btn-full btn-m bg-blue-dark rounded-sm text-uppercase font-800 mt-3" onclick="CloseMe();">
+                                    Close Me / 支付完成
+                                </button>
+                            </div>
+
+                        }
+                    }
+                    else
+                    {
+                        <div class="divider mt-3"></div>
+                        <div class="d-flex">
+                            <RadzenCard class="m-3">
+                                <div class="d-flex flex-row">
+                                    <RadzenImage Path="images/notfound.png" Class="rounded-circle float-left img-fluid mr-3" Style="width: 100px; height: 100px;" />
+                                    <div>
+                                        <b>@ErrorTitle</b>
+                                        <b>@ErrorMessage</b>
+                                    </div>
+                                </div>
+                            </RadzenCard>
+                        </div>
+                    }
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="divider mt-3"></div>
+            <div class="d-flex">
+                <RadzenCard class="m-3">
+                    <div class="d-flex flex-row">
+                        <RadzenImage Path="images/notfound.png" Class="rounded-circle float-left img-fluid mr-3" Style="width: 100px; height: 100px;" />
+                        <div>
+                            <b>@ErrorTitle</b><br />
+                            <b>@ErrorMessage</b>
+                        </div>
+                    </div>
+                </RadzenCard>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div id="toast-copied" class="toast toast-tiny toast-bottom bg-blue-dark" data-bs-delay="1000" data-bs-autohide="true">
+    <i class="fa fa-sync fa-spin me-3"></i>Copied 复制
+</div>
+
+
+@code {
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "ref")]
+    public string TopUpRefId { get; set; }
+
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationStateTask { set; get; }
+
+    public bool isLogin { get; set; }
+    public string PageTitle { get; set; } = "Merchant User Top Up";
+
+    private string _targetFilePath = "TopUpBankSlips";
+    private long _fileSizeLimit = 1024 * 1024 * 20;
+
+    private readonly string Fmt = "0000";
+    private readonly string FmtAmt = "#,##0.00";
+    private bool Loaded = false;
+    public Int16 TimeLimit { get; set; }
+    public bool IsValidTopUpRefId { get; set; }
+    public bool IsTopUpCompletedSuccess { get; set; }
+    public bool ShowBank { get; set; }
+    public bool ShowUploadedReceipt { get; set; }
+    public string uploadedImgPath { get; set; }
+    private string CurrencyCode { get; set; }
+
+    public long ReqId { get; set; }
+    public string MerchantName { get; set; }
+    public string RequesterName { get; set; }
+    public string MerchantCode { get; set; }
+    public string MerchantRefId { get; set; }
+    public decimal RequestAmt { get; set; }
+    public string TransRef { get; set; }
+    public string MBCode { get; set; }
+    public string PMCode { get; set; }
+
+    public string ErrorTitle { get; private set; } = "We are sorry!";
+    public string ErrorMessage { get; private set; }
+
+    public List<MerchantTopUpRequestDataModel> MerchantTopUpRequestData { get; set; }
+    public List<MerchantBankListModel> MerchantBankList { get; set; }
+
+    List<FileUploadProgress> uploadedFiles = new();
+    private string copidText { get; set; } = string.Empty;
+
+    private async ValueTask LoadFiles(InputFileChangeEventArgs e)
+    {
+        var files = e.GetMultipleFiles(maximumFileCount: 1);
+
+        var startIndex = uploadedFiles.Count;
+
+        // Add all files to the UI
+        foreach (var file in files)
+        {
+            var progress = new FileUploadProgress(file.Name, file.Size);
+            uploadedFiles.Add(progress);
+        }
+
+        if (files.Count > 0)
+        {
+            var file = files[0];
+        }
+
+        // We don't want to refresh the UI too frequently,
+        // So, we use a timer to update the UI every few hundred milliseconds
+        await using var timer = new Timer(_ => InvokeAsync(() => StateHasChanged()));
+        timer.Change(TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(500));
+
+        // Upload files
+        byte[] buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(4096);
+        try
+        {
+            InputMerchantTopUpPaymentModel InputTopUpPayment = new();
+            // Put your code here
+            string filename = files[0].Name;
+            var trustedFileNameForFileStorage = TopUpRefId + Path.GetExtension(filename);
+            string ImgUrl = "https://files.example.com";
+
+            var virtueFilePath = _targetFilePath + "/" + TopUpRefId + Path.GetExtension(filename);
+            var filePath = Path.Combine(
+                _env.WebRootPath, _targetFilePath, trustedFileNameForFileStorage);
+
+            InputTopUpPayment.ReqId = ReqId;
+            InputTopUpPayment.PaymentImgOriFilename = filename;
+            InputTopUpPayment.PaymentImgNewFilename = trustedFileNameForFileStorage;
+            InputTopUpPayment.PaymentImgPath = filePath;
+            InputTopUpPayment.PaymentImgVirtualPath = virtueFilePath;
+            InputTopUpPayment.PaymentRefNo = TransRef;
+            InputTopUpPayment.MBCode = MBCode;
+            InputTopUpPayment.PMCode = PMCode;
+
+
+            var path = Path.Combine(_env.WebRootPath, _targetFilePath, trustedFileNameForFileStorage);
+
+            List<TopUpRequestPaymentModel> topUpRequestPayment = await _topUpService.UpdateTopUpRequestPayment(InputTopUpPayment);
+
+            if (topUpRequestPayment.Count == 1)
+            {
+                uploadedImgPath = topUpRequestPayment[0].PaymentImgVirtualPath;
+                await using FileStream fs = new(path, FileMode.Create);
+                await files[0].OpenReadStream(_fileSizeLimit).CopyToAsync(fs);
+            }
+
+
+            IsValidTopUpRefId = true;
+            ShowUploadedReceipt = true;
+        }
+        catch(Exception ex)
+        {
+            var ErrorMsg = "File: {Filename} Error: {Error}";
+            Logger.LogError(ErrorMsg, files[0].Name, ex.Message);
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
+
+            // Update the UI with the final progress
+            StateHasChanged();
+        }
+    }
+
+    // Use the Meziantou.Framework.ByteSize NuGet package.
+    // You could also use Humanizer
+    string FormatBytes(long value)
+        => ByteSize.FromBytes(value).ToString("fi2", CultureInfo.CurrentCulture);
+
+    record FileUploadProgress(string FileName, long Size)
+    {
+        public long UploadedBytes { get; set; }
+        public double UploadedPercentage => (double)UploadedBytes / (double)Size * 100d;
+    }
+
+    private async Task CopyAsync(string text)
+    {
+        await _clipboard.CopyTextAsync(text);
+        copidText = text;
+        Console.WriteLine(text);
+        string jScript = "toastCopy";
+        await _js.InvokeVoidAsync(jScript);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //TopUpRefId = "REF.56fbeb76d9487316";
+
+        var authStat = await AuthenticationStateTask;
+        var user = authStat.User;
+
+        if (user.Identity.IsAuthenticated)
+        {
+            var currentUser = await _userManager.GetUserAsync(user);
+            isLogin = true;
+        }
+
+        await GetPaymentMethods(TopUpRefId);
+        await SetPaymentTypeAsync(2);
+    }
+
+
+    private async Task SetPaymentTypeAsync(Int16 paymentType)
+    {
+        TimeLimit = MerchantTopUpRequestData[0].PaymentTimeLimit;
+
+        ReqId = MerchantTopUpRequestData[0].ReqId;
+
+        RequestAmt = MerchantTopUpRequestData[0].RequestAmt;
+
+        CurrencyCode = MerchantTopUpRequestData.First().CurrencyCode;
+
+        TransRef = RandomString(4);
+
+        var _bankList = await _topUpService.QueryMerchantBankList(MerchantCode, RequestAmt);
+
+        MerchantBankList = _bankList.Where(b => b.CurrencyCode == CurrencyCode).ToList();
+
+        if (paymentType == 1)
+        {
+            PMCode = "ATMCASH";
+        }
+        else
+        {
+            PMCode = "ONBANK";
+        }
+        if (MerchantBankList != null)
+        {
+            MBCode = MerchantBankList[0].MBCode;
+        }
+
+        ShowBank = true;
+    }
+
+    private async Task GetPaymentMethods(string topupRefId)
+    {
+        if (!String.IsNullOrEmpty(topupRefId))
+        {
+            var arr = topupRefId.Split(".");
+            MerchantCode = arr[0];
+            MerchantRefId = arr[1];
+        }
+        else
+        {
+            MerchantCode = "";
+            MerchantRefId = "";
+        }
+
+        MerchantTopUpRequestData = await _topUpService.QueryMerchantTopUpRequest_MerchantCodeRefId(MerchantCode, MerchantRefId);
+
+        if (MerchantTopUpRequestData.Count > 0)
+        {
+            MerchantName = MerchantTopUpRequestData[0].MerchantName_en;
+            RequesterName = MerchantTopUpRequestData[0].RequesterName;
+
+            switch (MerchantTopUpRequestData[0].ReqStatus)
+            {
+                case "N":
+                    IsValidTopUpRefId = true;
+
+                    break;
+
+                case "U":
+                    ErrorTitle = "Thank you!";
+                    ErrorMessage = "We have received your bank slip, please allow us to verify your bank slip, it will be processed soon, please be patient with us.";
+                    break;
+
+                case "C":
+                    ErrorTitle = "Congratulations!";
+                    ErrorMessage = "Your top up request has been processed and credited to your merchant service account, kindly check your merchant account balance or contact merchant customer service.";
+                    break;
+
+                case "E":
+                    ErrorTitle = "We are sorry!";
+                    ErrorMessage = "Your top up request has been expired within the given amount of time, kindly perform a new top up request from your merchant account or login to our FinancialPlatform member account to top up again.";
+                    break;
+
+                case "F":
+                    ErrorTitle = "We are sorry!";
+                    ErrorMessage = "Your top up request has been failed, kindly perform a new top up request from your merchant account or login to our FinancialPlatform member account to top up again.";
+                    break;
+
+                case "R":
+                    ErrorTitle = "We are sorry!";
+                    ErrorMessage = "Your top up request has been rejected, please contact our customer service for further details.";
+                    break;
+
+                default:
+                    ErrorTitle = "We are sorry!";
+                    ErrorMessage = "Your top up request does not exists, please retry your top up request from your merchant again. " + 
+                                "If the problem remains, please contact your merchant support or FinancialPlatform Customer Service." +
+                                "Thank you!";
+                    break;
+            }
+
+
+        }
+        else
+        {
+            IsValidTopUpRefId = false;
+            ErrorTitle = "We are sorry!";
+            ErrorMessage = "Your top up request does not exists, please retry your top up request from your merchant again." +
+                                "If the problem remains, please contact your merchant support or FinancialPlatform Customer Service." +
+                                "Thank you!";
+        }
+
+        StateHasChanged();
+    }
+
+    private string RandomString(int length)
+    {
+        Random random = new Random();
+
+        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+        return new string(Enumerable.Repeat(chars, length)
+          .Select(s => s[random.Next(s.Length)]).ToArray());
+    }
+
+    private string GenerateBankRef(string prefix)
+    {
+        Random random = new();
+
+        return prefix + "-" + random.Next(99, 999999).ToString(Fmt) + "-" + RandomString(3);
+    }
+
+
+}

@@ -1,0 +1,47 @@
+﻿@page "/"
+@using FinancialPlatform.Web.Data
+@inject UserManager<ApplicationUser> _userManager
+@inject NavigationManager _nav
+
+@*
+Page Content - Only Page Elements Here
+*@
+<div class="page-content">
+
+    <FinancialPlatform.Web.Pages.Components.PageTitleGreetings isLogin=@isLogin greetname="@greetname" />
+
+    <FinancialPlatform.Web.Pages.Components.PaymentDummyCard />
+
+    <FinancialPlatform.Web.Pages.Components.PaymentIntroduction />
+
+</div>
+
+@*
+    End of Page Content
+*@
+
+@code 
+{
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationStateTask { set; get; }
+
+    public bool isLogin { get; set; }
+    public string greetname { get; set; } = "FinancialPlatform";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authStat = await AuthenticationStateTask;
+        var user = authStat.User;
+
+        if (user.Identity.IsAuthenticated)
+        {
+            var currentUser = await _userManager.GetUserAsync(user);
+            isLogin = true;
+            greetname = currentUser.NickName;
+        }
+
+
+    }
+
+
+}

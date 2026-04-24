@@ -1,0 +1,36 @@
+﻿@inherits LayoutComponentBase
+
+<RadzenDialog />
+<RadzenNotification />
+<RadzenContextMenu />
+<RadzenTooltip />
+
+@*
+<PageTitle>FinancialPlatform.PayApp</PageTitle>
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <a href="https://docs.microsoft.com/aspnet/" target="_blank">About</a>
+        </div>
+
+        <article class="content px-4">
+        </article>
+    </main>
+</div>
+*@
+
+<div id="page">
+
+    @*header bar here*@
+    <HeaderBar />
+    @*footer bar here*@
+    <FooterBar />
+
+    @Body
+
+</div>
